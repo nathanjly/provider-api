@@ -8,7 +8,6 @@ without editing any files. If the variable isn't set, we use the default.
 """
 import os
 
-# Change this number before a push to prove on camera that the live app updated.
 APP_VERSION = os.environ.get("APP_VERSION", "1.0.0")
 
 # Where the SQLite database file lives. SQLite is just a single file on disk.
