@@ -1,0 +1,21 @@
+# Python byproducts
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+.venv/
+
+# Local database file (each environment makes its own)
+*.db
+
+# Coverage output
+.coverage
+htmlcov/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+*.Zone.Identifier

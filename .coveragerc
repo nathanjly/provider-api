@@ -1,0 +1,10 @@
+# Settings for the `coverage` tool, so the commands stay short.
+[run]
+# Only measure OUR code in app/, not the tests or installed libraries.
+source = app
+
+[report]
+# Fail (non-zero exit code) if total coverage is under 75%.
+# In GitHub Actions, a non-zero exit code stops the workflow.
+fail_under = 75
+show_missing = True

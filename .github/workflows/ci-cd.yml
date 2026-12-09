@@ -1,0 +1,84 @@
+# GitHub Actions workflow: GitHub reads this file and runs it on its own servers.
+#
+# Pipeline:   test  ──►  build (Docker image → GitHub Container Registry)  ──►  deploy (Render)
+# Each job only starts if the previous one succeeded ("needs:"), so a failing
+# test stops everything and nothing broken is ever deployed.
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]          # every push/merge to main runs the full pipeline
+  pull_request:
+    branches: [main]          # pull requests run tests only (see "if:" below)
+  workflow_dispatch:          # adds a "Run workflow" button = one-click deploy
+
+jobs:
+  test:
+    runs-on: ubuntu-latest    # a fresh Linux virtual machine for every run
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit + integration tests with coverage
+        # If any test fails, unittest exits with a non-zero code -> job fails.
+        run: coverage run -m unittest discover -s tests -t . -v
+
+      - name: Enforce 75% coverage
+        # Fails the job if coverage < 75% (fail_under in .coveragerc).
+        run: coverage report
+
+  build:
+    needs: test               # only runs if "test" passed
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write         # allows pushing images to ghcr.io
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make image name lowercase (registry requires it)
+        run: echo "IMAGE=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}   # built-in token, nothing to set up
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          # Two tags: "latest", and the exact commit SHA so every build is traceable.
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+
+  deploy:
+    needs: build              # only runs if the image was built and pushed
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL secret not set yet; skipping deploy."
+            exit 0
+          fi
+          # Calling the secret URL tells Render to rebuild and restart the live app.
+          curl -fsS -X POST "$HOOK"
+          echo "Render deploy triggered."

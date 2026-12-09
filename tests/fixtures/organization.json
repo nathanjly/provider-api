@@ -1,0 +1,26 @@
+{
+  "result_count": 1,
+  "results": [
+    {
+      "number": 1987654328,
+      "enumeration_type": "NPI-2",
+      "basic": {
+        "organization_name": "SIERRA FAMILY CLINIC",
+        "status": "A"
+      },
+      "addresses": [
+        {
+          "address_purpose": "LOCATION",
+          "address_1": "75 PRINGLE WAY",
+          "city": "RENO",
+          "state": "NV",
+          "postal_code": "89502",
+          "telephone_number": "775-555-0456"
+        }
+      ],
+      "taxonomies": [
+        {"code": "261QP2300X", "desc": "Clinic/Center, Primary Care", "primary": true}
+      ]
+    }
+  ]
+}
