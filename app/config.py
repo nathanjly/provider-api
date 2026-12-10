@@ -1,7 +1,7 @@
 
 import os
 
-APP_VERSION = os.environ.get("APP_VERSION", "1.0.0")
+APP_VERSION = os.environ.get("APP_VERSION", "1.1.0")
 
 # Where the SQLite database file lives
 DB_PATH = os.environ.get("DB_PATH", "favorites.db")
